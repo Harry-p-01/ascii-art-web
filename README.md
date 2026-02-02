@@ -22,7 +22,7 @@ The backend is a Go server that receives user input from the web interface and g
 3. **Run the server**:
 
    ```bash
-   go run main.go
+   go run .
    ```
 4. **Open the web interface** in your browser at:
 
