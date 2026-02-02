@@ -1,52 +1,42 @@
 package handlers
 
 import (
-	"bufio"
+	"html/template"
 	"log"
-	"os"
-	"path/filepath"
-	"strings"
-
-	"ascii-art-web/utils"
+	"net/http"
 )
 
-func HandleAsciiArtPost(banner string, input string) string {
-	if input == `\n` {
-		return "\n"
+// Template parsing once at startup
+var tmpl = template.Must(template.ParseFiles("templates/index.html"))
+
+func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		// Serve empty page if GET
+		tmpl.Execute(w, nil)
+		return
 	}
 
-	if input == "" {
-		return ""
+	// Parse form data
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Failed to parse form", http.StatusBadRequest)
+		return
 	}
 
-	input = strings.ReplaceAll(input, `\n`, "\n")
+	input := r.FormValue("text")
+	banner := r.FormValue("banner")
 
-	// 1. Open the file
-	path := filepath.Join("banners", banner+".txt")
-	file, err := os.Open(path)
+	// Call your ASCII art logic
+	asciiRes := getAsciiArt(banner, input)
+
+	// Render template with result
+	err := tmpl.Execute(w, asciiRes)
 	if err != nil {
-		log.Fatalf("impossible to open file: %s", err)
+		log.Println("Error rendering template:", err)
+		http.Error(w, "Server error", http.StatusInternalServerError)
 	}
+}
 
-	// 2. Defer closing the file until the main function returns
-	defer file.Close()
-
-	// 3. Create a new scanner object for the file
-	scanner := bufio.NewScanner(file)
-
-	// 4. Create mapping for {[rune] : ascii_string_layers_slice } as map[rune][]string
-	bannerMap := utils.GetBannerMapping(scanner)
-
-	// 5. Check for errors that occurred during scanning (EOF is not an error)
-	if err := scanner.Err(); err != nil {
-		log.Fatalf("scanner encountered an error : %s", err)
-	}
-
-	// 6. Split input using \n but still retain the \n
-	sSlice := utils.SplitStrByNewLines(input)
-
-	// 7. Get result string from each of those split strings
-	resStr := utils.GetResultAscii(sSlice, bannerMap)
-
-	return resStr
+func RootHandler(w http.ResponseWriter, r *http.Request) {
+	// fmt.Fprintln(w,"Hello world")
+	http.ServeFile(w, r, "templates/index.html")
 }
