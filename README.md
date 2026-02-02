@@ -36,7 +36,7 @@ The backend is a Go server that receives user input from the web interface and g
 1. **HTTP Server & Routing**
 
    * `GET /` serves the HTML form using Go's `html/template`.
-   * `POST /asciiart` reads form values (`text` and `banner`) and returns ASCII art embedded in the template.
+   * `POST /ascii-art` reads form values (`text` and `banner`) and returns ASCII art embedded in the template.
 
 2. **Request Validation**
 
