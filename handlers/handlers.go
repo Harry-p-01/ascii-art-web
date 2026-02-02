@@ -71,6 +71,14 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 		banner = "standard" // default banner
 	}
 
+	// Ensure input characters are printable
+	for _, r := range input {
+		if r < 32 || r > 126 {
+			http.Error(w, "Bad request: Text must contain only printable characters ie from ' ' to '~' ", http.StatusBadRequest)
+			return
+		}
+	}
+
 	// Ensure banner file exists
 	bannerPath := filepath.Join("banners", banner+".txt")
 	if _, err := os.Stat(bannerPath); os.IsNotExist(err) {
