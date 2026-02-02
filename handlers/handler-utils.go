@@ -10,7 +10,7 @@ import (
 	"ascii-art-web/utils"
 )
 
-func getAsciiArt(banner string, input string) string {
+func GetAsciiArt(banner string, input string) string {
 	if input == `\n` {
 		return "\n"
 	}

@@ -91,7 +91,7 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Generate ASCII art
-	asciiRes := getAsciiArt(banner, input)
+	asciiRes := GetAsciiArt(banner, input)
 
 	// Render template with result
 	if err := tmpl.Execute(w, asciiRes); err != nil {
