@@ -22,6 +22,11 @@ func init() {
 
 // GET /
 func RootHandler(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.Error(w, "Page not found", http.StatusNotFound)
+		return
+	}
+
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -69,14 +74,6 @@ func AsciiArtHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if banner == "" {
 		banner = "standard" // default banner
-	}
-
-	// Ensure input characters are printable
-	for _, r := range input {
-		if r < 32 || r > 126 {
-			http.Error(w, "Bad request: Text must contain only printable characters ie from ' ' to '~' ", http.StatusBadRequest)
-			return
-		}
 	}
 
 	// Ensure banner file exists
